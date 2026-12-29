@@ -1,0 +1,14 @@
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Build/
+/Content/
+/Art/
+/Research/
+/QA/
+/.game-creator/
+Source/SkyRift/Private/RiftPearlSleeveGrid.inl
+.DS_Store
+__pycache__/
+*.pyc
