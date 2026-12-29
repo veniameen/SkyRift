@@ -1,0 +1,46 @@
+name: Windows · combat and VFX checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Check Windows image, Visual Studio, SDK and Unreal Engine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{N="FreeGiB";E={[math]::Round($_.Free/1GB,1)}}
+          $cpu = [Environment]::ProcessorCount
+          $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1)
+          "vCPU $cpu, RAM $ram GiB"
+          & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+          Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Name
+          $found = @(Get-PSDrive -PSProvider FileSystem | ForEach-Object {
+            $drive = $_.Root
+            @('Program Files\Epic Games\UE_5.8', 'UE_5.8', 'UnrealEngine-5.8') | ForEach-Object {
+              $dir = Join-Path $drive $_
+              if (Test-Path "$dir\Engine\Build\BatchFiles\RunUAT.bat") { $dir }
+            }
+          })
+          $reg = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.8' -ErrorAction SilentlyContinue
+          if ($reg -and (Test-Path "$($reg.InstalledDirectory)\Engine\Build\BatchFiles\RunUAT.bat")) { $found += $reg.InstalledDirectory }
+          if ($found.Count -eq 0) { "::notice::UE 5.8 not installed on this runner. Checking sources and assets only." } else { $found }
+          "UE 5.8 installations: $($found.Count). CPU: $cpu. RAM: $ram GiB." >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Compile and run Win64 combat and effect tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          clang++ --version
+          python -B Tools/evidence.py
+          clang++ -std=c++20 -O2 -I Source/SkyRift/Private -I Tools Tools/ue/jobs/vfx/review/stage_test.cpp -o "$env:RUNNER_TEMP\stage_test.exe"
+          & "$env:RUNNER_TEMP\stage_test.exe"

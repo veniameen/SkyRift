@@ -19,6 +19,14 @@ public class SkyRift : ModuleRules
         }
         RuntimeDependencies.Add("$(ProjectDir)/Art/NativeUI/*", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Art/Portrait/*.mips", StagedFileType.UFS);
+        // Store the verified combat binding inside the Windows game containers.
+        if (Target.Platform == UnrealTargetPlatform.Win64 && !Target.bBuildEditor)
+        {
+            foreach (string part in new[] { "StudyBody.srh", "StudyFit.bin", "StudySkin.bin" })
+            {
+                RuntimeDependencies.Add("$(ProjectDir)/Art/Portrait/" + part, StagedFileType.UFS);
+            }
+        }
         if (System.IO.File.Exists(System.IO.Path.Combine(ModuleDirectory, "../../Art/Anim/faces.json")))
         {
             RuntimeDependencies.Add("$(ProjectDir)/Art/Anim/faces.json", StagedFileType.UFS);

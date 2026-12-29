@@ -16,7 +16,8 @@
         }
     ],
     "TargetPlatforms": [
-        "Mac"
+        "Mac",
+        "Windows"
     ],
     "Plugins": [
         {

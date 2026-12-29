@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,9 +37,13 @@ def write(path, data):
     Path(out.name).replace(path)
 
 
+COMPILER = ['xcrun', 'clang++'] if sys.platform == 'darwin' else ['clang++']
+EXE = '.exe' if sys.platform == 'win32' else ''
+
+
 def compile_tests(tmp):
-    binary = tmp/'CombatTest'
-    subprocess.run(['xcrun','clang++','-std=c++20','-Wall','-Wextra','-Werror','-O2',
+    binary = tmp/('CombatTest'+EXE)
+    subprocess.run([*COMPILER,'-std=c++20','-Wall','-Wextra','-Werror','-O2',
                     '-I'+str(SRC),'-I'+str(tmp),str(ROOT/'Tools/CombatTest.cpp'),'-o',str(binary)],check=True)
     return binary
 
@@ -79,7 +84,7 @@ def stats(values):
 
 def replay_controls(exe,tmp):
     """Generate a throwaway input fixture from this revision of Playthrough.h."""
-    generator=tmp/'inputs'
+    generator=tmp/('inputs'+EXE)
     source=r'''
 #include "Playthrough.h"
 #include <cstdio>
@@ -96,7 +101,7 @@ int main() {
     }
 }
 '''
-    subprocess.run(['xcrun','clang++','-std=c++20','-Wall','-Wextra','-Werror','-O2',
+    subprocess.run([*COMPILER,'-std=c++20','-Wall','-Wextra','-Werror','-O2',
                     '-I'+str(SRC),'-I'+str(ROOT/'Tools'),'-x','c++','-','-o',str(generator)],
                    input=source,text=True,check=True)
     original=subprocess.check_output([generator],text=True,timeout=10).splitlines()
