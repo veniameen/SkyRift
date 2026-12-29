@@ -6,18 +6,37 @@
 Unreal Engine 5.8　·　Один игрок　·　Клавиатура и мышь</p>
 
 <p align="center">
-  <a href="https://github.com/veniameen/SkyRift/releases"><b>Выпуски для Mac</b></a>　 |　 <a href="https://raw.githubusercontent.com/veniameen/SkyRift/main/Media/SkyRift-web.mp4"><b>▶ Ролик · 20 с</b></a>　 |　 <a href="#управление">Управление</a>
+  <a href="https://github.com/veniameen/SkyRift/releases/download/v0.1.0-mac/SkyRift-macOS-AppleSilicon.zip"><b>↓ Скачать для Mac · 1,65 ГБ</b></a>　 |　 <a href="https://raw.githubusercontent.com/veniameen/SkyRift/main/Media/SkyRift-web.mp4"><b>↓ Ролик · MP4, 20 с</b></a>　 |　 <a href="#управление">Управление</a>
 </p>
 
-<a href="Media/SkyRift-web.mp4"><img src="Media/duel.webp" width="100%" alt="Игра в движении. Парирование, золотой дракон, воздушная волна и раскол планеты"></a>
+<a href="https://raw.githubusercontent.com/veniameen/SkyRift/main/Media/SkyRift-web.mp4"><img src="Media/duel.webp" width="100%" alt="Игра в движении. Парирование, золотой дракон, воздушная волна и раскол планеты"></a>
 
-На другом конце двора под цветущим деревом ждёт Страж. Можно осмотреть храм, выбрать дистанцию и самому начать бой. Страж отвечает на первый выстрел. Когда его печать слабеет, он меняет облик и поднимается над крышами.
+На другом конце двора под цветущим деревом ждёт Страж. Можно осмотреть храм, выбрать дистанцию и самому начать бой. Страж вступает в бой, если подойти близко или выстрелить. Когда его печать слабеет, он меняет облик и поднимается над крышами.
 
 **Цель — разрушить печать и попасть в Стража завершающим разломом.** Время дуэли не ограничено. Можно остаться на земле или взлететь вслед за противником.
 
-## Платформа
+## Скачать и запустить
 
-Игровая сборка подготовлена для Mac с чипом Apple и macOS 14 или новее. Архив появится в [GitHub Releases](https://github.com/veniameen/SkyRift/releases) после проверки загрузки. Установленный Unreal Editor для игры не потребуется.
+| Сборка | Система | Загрузка |
+| --- | --- | --- |
+| SkyRift · 0.1.0 | macOS 14+ · Apple Silicon | [Скачать ZIP](https://github.com/veniameen/SkyRift/releases/download/v0.1.0-mac/SkyRift-macOS-AppleSilicon.zip) · [SHA-256](https://github.com/veniameen/SkyRift/releases/download/v0.1.0-mac/SHA256.txt) |
+
+1. Распакуйте ZIP и переместите **SkyRift.app** в «Программы». Unreal Editor для игры не нужен.
+2. Откройте приложение. Нажмите **Enter**, чтобы выйти во двор.
+3. Используйте **P**, чтобы приостановить бой и открыть подсказки.
+
+Это тестовая сборка с локальной подписью. Она не проходила нотарификацию Apple, поэтому macOS может заблокировать первый запуск. [Справка Apple](https://support.apple.com/102445) · [Описание выпуска](https://github.com/veniameen/SkyRift/releases/tag/v0.1.0-mac)
+
+<details>
+<summary>Более детальные тени и объёмный туман на мощном Mac</summary>
+
+По умолчанию используется профиль Balanced. Для запуска Cinematic в окне 1920 × 1080 закройте игру и выполните в Терминале
+
+```bash
+open -n "/Applications/SkyRift.app" --args -windowed -ResX=1920 -ResY=1080 -RiftQuality=Cinematic
+```
+
+</details>
 
 ## Дуэль
 
@@ -62,7 +81,7 @@ Unreal Engine 5.8　·　Один игрок　·　Клавиатура и мы
 
 ## Разработчикам
 
-Публичная часть включает логику игры, работу с анимацией, эффекты, настройку камеры и воспроизводимые проверки. Карта, модели, их привязки, волосы, материалы, звук и сторонние исходные ассеты в Git не входят. Для игры используйте [собранное приложение](https://github.com/veniameen/SkyRift/releases).
+Публичная часть включает логику игры, работу с анимацией, эффекты, настройку камеры и воспроизводимые проверки. Карта, модели, их привязки, волосы, материалы, звук и сторонние исходные ассеты в Git не входят. Для игры используйте [собранное приложение](https://github.com/veniameen/SkyRift/releases/tag/v0.1.0-mac).
 
 На Mac с Python 3 и Xcode Command Line Tools запустите в корне репозитория
 
