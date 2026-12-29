@@ -41,8 +41,17 @@ COMPILER = ['xcrun', 'clang++'] if sys.platform == 'darwin' else ['clang++']
 EXE = '.exe' if sys.platform == 'win32' else ''
 
 
+def msvc(src, exe):
+    subprocess.run(['cl.exe', '/nologo', '/std:c++20', '/EHsc', '/O2', '/utf-8', '/fp:precise',
+                    '/I'+str(SRC), '/I'+str(ROOT/'Tools'), str(src), '/Fe:'+str(exe)],
+                   cwd=exe.parent,check=True)
+
+
 def compile_tests(tmp):
     binary = tmp/('CombatTest'+EXE)
+    if sys.platform == 'win32':
+        msvc(ROOT/'Tools/CombatTest.cpp', binary)
+        return binary
     subprocess.run([*COMPILER,'-std=c++20','-Wall','-Wextra','-Werror','-O2',
                     '-I'+str(SRC),'-I'+str(tmp),str(ROOT/'Tools/CombatTest.cpp'),'-o',str(binary)],check=True)
     return binary
@@ -101,9 +110,14 @@ int main() {
     }
 }
 '''
-    subprocess.run([*COMPILER,'-std=c++20','-Wall','-Wextra','-Werror','-O2',
-                    '-I'+str(SRC),'-I'+str(ROOT/'Tools'),'-x','c++','-','-o',str(generator)],
-                   input=source,text=True,check=True)
+    if sys.platform == 'win32':
+        fixture=tmp/'inputs.cpp'
+        fixture.write_text(source,encoding='utf-8')
+        msvc(fixture,generator)
+    else:
+        subprocess.run([*COMPILER,'-std=c++20','-Wall','-Wextra','-Werror','-O2',
+                        '-I'+str(SRC),'-I'+str(ROOT/'Tools'),'-x','c++','-','-o',str(generator)],
+                       input=source,text=True,check=True)
     original=subprocess.check_output([generator],text=True,timeout=10).splitlines()
     test=tmp/'inputs.csv'
     test.write_text('\n'.join(original)+'\n')

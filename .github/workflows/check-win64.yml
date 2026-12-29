@@ -40,7 +40,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          clang++ --version
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC not found' }
+          Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
           python -B Tools/evidence.py
-          clang++ -std=c++20 -O2 -I Source/SkyRift/Private -I Tools Tools/ue/jobs/vfx/review/stage_test.cpp -o "$env:RUNNER_TEMP\stage_test.exe"
+          cl.exe /nologo /std:c++20 /utf-8 /EHsc /O2 /fp:precise /ISource/SkyRift/Private /ITools Tools/ue/jobs/vfx/review/stage_test.cpp "/Fe:$env:RUNNER_TEMP\stage_test.exe" "/Fo:$env:RUNNER_TEMP\stage_test.obj"
           & "$env:RUNNER_TEMP\stage_test.exe"
