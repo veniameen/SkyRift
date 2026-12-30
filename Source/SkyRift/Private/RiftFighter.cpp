@@ -225,10 +225,10 @@ void ASkyRiftFighter::Equip(bool bOpponent)
                 // length while the camera cuts can stretch roots across the
                 // screen for a frame. Brows and lashes also live on the face.
                 Hair->UpdateHairGroupsDesc();
-                const auto& Layers=Binding->GetGroom()->GetHairGroupsRendering();
-                for(int32 I=0;I<Layers.Num() && Hair->GroomGroupsDesc.IsValidIndex(I);I++)
+                const auto& GroomRenderGroups=Binding->GetGroom()->GetHairGroupsRendering();
+                for(int32 I=0;I<GroomRenderGroups.Num() && Hair->GroomGroupsDesc.IsValidIndex(I);I++)
                 {
-                    const FName Slot=Layers[I].MaterialSlotName;
+                    const FName Slot=GroomRenderGroups[I].MaterialSlotName;
                     if(Slot==TEXT("Brows") || Slot==TEXT("Silver"))
                     {
                         Hair->GroomGroupsDesc[I].HairLengthScale_Override=true;

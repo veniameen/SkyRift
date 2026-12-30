@@ -6,7 +6,7 @@ static void FitBracers(FCompactPose& Pose)
     const FBone Anchor=Find(Pose,"spine_05");
     if(!Anchor.IsValid())return;
     const FVector Centre=Component(Pose,Anchor).GetLocation();
-    const auto& Names=DigitNames();
+    const auto& FingerBoneNames=DigitNames();
     constexpr double Radians=UE_DOUBLE_PI/180.;
     for(int S=0;S<2;S++)
     {
@@ -37,7 +37,7 @@ static void FitBracers(FCompactPose& Pose)
         static constexpr double Fan[2][5]={{-9.,-5.,0.,1.,4.},{1.,-4.,0.,1.,3.}};
         for(int D=0;D<5;++D)for(int Joint=0;Joint<3;++Joint)
         {
-            const FBone Finger=Find(Pose,Names[15*S+3*D+Joint]);
+            const FBone Finger=Find(Pose,FingerBoneNames[15*S+3*D+Joint]);
             if(!Finger.IsValid())continue;
             const FQuat Saddle=D==0&&Joint==0?Pose.GetRefPose(Finger).GetRotation():FQuat::Identity;
             Pose[Finger].SetRotation((Saddle*FQuat(FVector::RightVector,Joint==0?Fan[S][D]*Radians:0.)
